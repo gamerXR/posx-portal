@@ -23,13 +23,29 @@
                     },
                     colors: {
                         brand: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            900: '#0f172a',
+                            50: '#f2f9f9',
+                            100: '#ddeff0',
+                            200: '#bfe0e2',
+                            500: '#337F85',
+                            600: '#2D7278',
+                            700: '#235B60',
+                            900: '#163B3F',
                         }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Anti-copy & Security Deterrence Styles */
+        body {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            background-color: #ffffff;
+        }
                     }
                 }
             }
@@ -70,7 +86,7 @@
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col bg-slate-50 relative" oncontextmenu="return false;">
+<body class="text-slate-800 antialiased min-h-screen flex flex-col bg-white relative" oncontextmenu="return false;">
 
     <!-- Anti-Screenshot Privacy Shield -->
     <div id="privacy-shield" class="fixed inset-0 z-[100] bg-slate-900/95 hidden flex-col items-center justify-center text-white p-6 text-center">
@@ -97,8 +113,12 @@
                 <!-- Brand Identity -->
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-brand-600/20">
-                            <i data-lucide="layers" class="w-5 h-5"></i>
+                        <div class="w-11 h-11 rounded-xl bg-[#337F85] flex items-center justify-center shadow-md shadow-[#337F85]/20 shrink-0">
+                            <svg viewBox="0 0 100 100" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="50" cy="50" r="46" fill="#FFFFFF"/>
+                                <path d="M36 52V37C36 33.6863 38.6863 31 42 31H56C62.6274 31 68 36.3726 68 43C68 49.6274 62.6274 55 56 55H43C39.134 55 36 51.866 36 48" stroke="#337F85" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M44 55V64C44 69.5228 48.4772 74 54 74C59.5228 74 64 69.5228 64 64C64 58.4772 59.5228 55 54 55" stroke="#337F85" stroke-width="6.5" stroke-linecap="round"/>
+                            </svg>
                         </div>
                         <div>
                             <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 uppercase">
@@ -119,21 +139,21 @@
                 <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-4">
                     <!-- Contact Inquiry Pill -->
                     <a href="https://wa.me/6738184877" target="_blank" rel="noopener noreferrer" 
-                       class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-transparent hover:bg-slate-50 border border-emerald-400 text-emerald-900 transition group w-full sm:w-auto justify-center sm:justify-start">
+                       class="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-transparent hover:bg-brand-50/50 border border-brand-500 text-brand-900 transition group w-full sm:w-auto justify-center sm:justify-start">
                         <span class="relative flex h-2.5 w-2.5">
-                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-500 opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-brand-600"></span>
                         </span>
                         <div class="text-left">
-                            <span class="block text-[10px] uppercase tracking-wider font-bold text-emerald-700 leading-none">Contact Person / Inquiry</span>
-                            <span class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-emerald-700 transition">+673 818 4877</span>
+                            <span class="block text-[10px] uppercase tracking-wider font-bold text-brand-600 leading-none">Contact Person / Inquiry</span>
+                            <span class="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-brand-600 transition">+673 818 4877</span>
                         </div>
-                        <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600 ml-1"></i>
+                        <i data-lucide="message-circle" class="w-4 h-4 text-brand-600 ml-1"></i>
                     </a>
 
                     <!-- Desktop Admin Toggle -->
                     <button id="desktop-admin-btn" onclick="toggleAdminModal()" 
-                            class="hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition border shadow-sm bg-slate-900 text-white hover:bg-slate-800 border-slate-900">
+                            class="hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition border shadow-sm bg-brand-900 text-white hover:bg-brand-700 border-brand-900">
                         <i data-lucide="shield-check" class="w-4 h-4" id="admin-btn-icon"></i>
                         <span id="admin-btn-text">Admin Access</span>
                     </button>
@@ -143,7 +163,7 @@
     </header>
 
     <!-- Admin Management Bar (Only visible when Admin is logged in) -->
-    <div id="admin-toolbar" class="hidden bg-slate-900 text-white border-b border-slate-800">
+    <div id="admin-toolbar" class="hidden bg-brand-900 text-white border-b border-brand-700">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2 text-sm">
                 <span class="px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold uppercase tracking-wider">Admin Mode</span>
@@ -184,7 +204,7 @@
             <div class="mt-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <!-- Category Tabs -->
                 <div class="flex flex-wrap items-center gap-2" id="category-tabs">
-                    <button onclick="setCategory('all')" data-cat="all" class="cat-tab active px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-900 text-white shadow-sm">
+                    <button onclick="setCategory('all')" data-cat="all" class="cat-tab active px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-brand-600 text-white shadow-sm">
                         All Categories
                     </button>
                     <button onclick="setCategory('retail')" data-cat="retail" class="cat-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200">
@@ -202,7 +222,7 @@
                 <div class="relative w-full md:w-72">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                     <input type="text" id="search-input" oninput="renderFiles()" placeholder="Search files..." 
-                           class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-sm transition">
+                           class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-sm transition">
                 </div>
             </div>
         </div>
@@ -1190,7 +1210,7 @@
             currentCategory = cat;
             document.querySelectorAll('.cat-tab').forEach(btn => {
                 if (btn.dataset.cat === cat) {
-                    btn.className = 'cat-tab active px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-900 text-white shadow-sm';
+                    btn.className = 'cat-tab active px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-brand-600 text-white shadow-sm';
                 } else {
                     btn.className = 'cat-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200';
                 }
@@ -1224,9 +1244,9 @@
             emptyState.classList.add('hidden');
 
             const categoriesMeta = [
-                { key: 'retail', label: 'Retail Solutions', icon: 'shopping-bag', color: 'text-blue-600', bg: 'bg-transparent', border: 'border-blue-400', desc: 'POS installers, barcode utilities & retail guides' },
+                { key: 'retail', label: 'Retail Solutions', icon: 'shopping-bag', color: 'text-brand-600', bg: 'bg-transparent', border: 'border-brand-500', desc: 'POS installers, barcode utilities & retail guides' },
                 { key: 'fnb', label: 'F&B (Food & Beverage)', icon: 'utensils', color: 'text-amber-600', bg: 'bg-transparent', border: 'border-amber-400', desc: 'Restaurant POS, kitchen display & menu setup files' },
-                { key: 'tool', label: 'System Tools & Drivers', icon: 'wrench', color: 'text-purple-600', bg: 'bg-transparent', border: 'border-purple-400', desc: 'Printer drivers, network scanners & diagnostic tools' }
+                { key: 'tool', label: 'System Tools & Drivers', icon: 'wrench', color: 'text-teal-700', bg: 'bg-transparent', border: 'border-teal-600', desc: 'Printer drivers, network scanners & diagnostic tools' }
             ];
 
             const categoriesToRender = currentCategory === 'all' 
