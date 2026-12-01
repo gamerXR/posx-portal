@@ -152,10 +152,6 @@
                 </span>
             </div>
             <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
-                <button onclick="openCloudSetupModal()" class="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs sm:text-sm font-semibold transition border border-slate-700">
-                    <i data-lucide="cloud" class="w-4 h-4"></i>
-                    Multi-Device Sync Setup
-                </button>
                 <button onclick="openUploadModal()" class="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold transition shadow-md">
                     <i data-lucide="upload-cloud" class="w-4 h-4"></i>
                     Upload New File
@@ -321,10 +317,10 @@
                 </button>
             </div>
 
-            <!-- Warning banner if Cloud Sync is not configured yet -->
-            <div id="local-only-warning" class="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
-                <strong class="block font-bold mb-1">Important for Multi-Device Visitors:</strong>
-                Currently running in <strong>Single-Device Browser Mode</strong>. Files uploaded here only appear on this browser until you connect your free Firebase database in <strong>Multi-Device Sync Setup</strong> (or paste your Firebase config inside <code>index.html</code>).
+            <!-- Warning banner if Cloud Sync has a rules error -->
+            <div id="local-only-warning" class="hidden mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
+                <strong class="block font-bold mb-1">Firebase Firestore Rules Check:</strong>
+                Make sure your Firebase Console &rarr; <strong>Firestore Database &rarr; Rules</strong> allows read/write (e.g., <code>allow read, write: if true;</code>) so all devices can sync!
             </div>
 
             <form onsubmit="handleFileUpload(event)" class="space-y-4">
@@ -372,14 +368,14 @@
                     <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">File Source *</label>
                     <div class="flex rounded-xl bg-slate-100 p-1 mb-3">
                         <button type="button" id="src-link-btn" onclick="switchUploadSource('link')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-white text-slate-900 shadow-sm transition">
-                            Direct Download URL (Best for All Devices)
+                            Direct Download URL (Google Drive / Link)
                         </button>
                         <button type="button" id="src-file-btn" onclick="switchUploadSource('file')" class="flex-1 py-2 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition">
                             Upload From Device (APK, Docs, ZIP)
                         </button>
                     </div>
 
-                    <!-- External URL Input (Best for large .exe/.apk hosted on Google Drive / Hostinger / GitHub) -->
+                    <!-- External URL Input -->
                     <div id="source-link-box" class="space-y-2.5">
                         <input type="url" id="file-url-input" placeholder="https://drive.google.com/... or https://yourdomain.com/file.apk" 
                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-sm">
@@ -389,7 +385,7 @@
                             <input type="text" id="file-size-input" placeholder="File size (e.g., 45.2 MB)" 
                                    class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
                         </div>
-                        <p class="text-[11px] text-slate-500">Tip: Upload your <code>.apk</code> or <code>.pdf</code> to Google Drive ("Anyone with link") or Hostinger and paste the link here so every visitor on any phone/PC can download it.</p>
+                        <p class="text-[11px] text-slate-500">Tip: Upload your <code>.apk</code> or <code>.pdf</code> to Google Drive ("Anyone with link") and paste the link here so every visitor on any phone/PC can download it.</p>
                     </div>
 
                     <!-- Direct Device File Input -->
@@ -430,44 +426,7 @@
         </div>
     </div>
 
-    <!-- 3. Multi-Device Cloud Sync Setup Modal -->
-    <div id="cloud-setup-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center">
-                        <i data-lucide="cloud" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-display font-bold text-lg text-slate-900">Enable Multi-Device Sync (Free)</h3>
-                        <p class="text-xs text-slate-500">Sync your uploaded list across all phones & computers</p>
-                    </div>
-                </div>
-                <button onclick="closeCloudSetupModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="space-y-3 text-xs text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-200/80 mb-4 leading-relaxed">
-                <p class="font-bold text-slate-800 text-sm">Why weren't files showing on another device?</p>
-                <p>Static sites on Vercel/Hostinger don't have a shared database by default, so uploads stay inside your first browser's memory. Connect a free <strong>Google Firebase Firestore</strong> database in 2 minutes so every visitor sees your files immediately:</p>
-                <ol class="list-decimal pl-4 space-y-1 text-slate-700">
-                    <li>Go to <strong>console.firebase.google.com</strong> &rarr; Create a free project.</li>
-                    <li>Click <strong>Firestore Database</strong> &rarr; Create database (choose <strong>Test mode</strong>).</li>
-                    <li>Go to <strong>Project Settings</strong> &rarr; Add a Web App (<code>&lt;/&gt;</code>) &rarr; copy the <code>firebaseConfig</code> object.</li>
-                    <li>Paste that config into <code>CUSTOM_FIREBASE_CONFIG</code> inside <code>index.html</code> and re-upload to Vercel/Hostinger!</li>
-                </ol>
-            </div>
-
-            <div class="flex justify-end">
-                <button onclick="closeCloudSetupModal()" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
-                    Got It
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 3.5 Edit File Details Modal (Admin Only) -->
+    <!-- 3. Edit File Details Modal (Admin Only) -->
     <div id="edit-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
             <div class="flex items-center justify-between mb-5">
@@ -533,23 +492,22 @@
     <!-- ==================== FIREBASE & APP LOGIC ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
         // 1. ADMIN PASSCODE
         const ADMIN_PASSCODE = "p448613";
 
-        // 2. PASTE YOUR FREE FIREBASE CONFIG HERE FOR MULTI-DEVICE SYNC ON VERCEL / HOSTINGER:
-        // Replace null with: { apiKey: "...", authDomain: "...", projectId: "...", storageBucket: "...", messagingSenderId: "...", appId: "..." }
+        // 2. YOUR FIREBASE CONFIG
         const CUSTOM_FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAE72k-aYgN8IwR70qf-ZrECMRaPgbJOxk",
-  authDomain: "posx-portal.firebaseapp.com",
-  projectId: "posx-portal",
-  storageBucket: "posx-portal.firebasestorage.app",
-  messagingSenderId: "868584386395",
-  appId: "1:868584386395:web:d6d3c8b4e03edc11e7f47e",
-  measurementId: "G-MNCMST2S4N"
-};
+            apiKey: "AIzaSyAE72k-aYgN8IwR70qf-ZrECMRaPgbJOxk",
+            authDomain: "posx-portal.firebaseapp.com",
+            projectId: "posx-portal",
+            storageBucket: "posx-portal.firebasestorage.app",
+            messagingSenderId: "868584386395",
+            appId: "1:868584386395:web:d6d3c8b4e03edc11e7f47e",
+            measurementId: "G-MNCMST2S4N"
+        };
 
         // App State
         let isAdmin = false;
@@ -560,17 +518,14 @@
         let fileIdToDelete = null;
         let fileIdToEdit = null;
         let db = null;
-        let auth = null;
-        let currentUser = null;
+        let storage = null;
         let useCloudStorage = false;
         let localIDB = null;
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'posx-solution-portal';
-        
         document.getElementById('year').textContent = new Date().getFullYear();
         lucide.createIcons();
 
-        // ==================== LOCAL INDEXEDDB ====================
+        // ==================== LOCAL INDEXEDDB (BACKUP) ====================
         function initIndexedDB() {
             return new Promise((resolve) => {
                 if (!window.indexedDB) return resolve(null);
@@ -673,36 +628,20 @@
             document.body.classList.remove('blur-md');
         });
 
-        // ==================== STORAGE INITIALIZATION ====================
+        // ==================== STORAGE INITIALIZATION (DIRECT FIRESTORE) ====================
         async function initAppStorage() {
             await initIndexedDB();
             const savedLocalFiles = await getAllFilesFromIDB();
 
-            let activeFirebaseConfig = CUSTOM_FIREBASE_CONFIG;
-            if (!activeFirebaseConfig && typeof __firebase_config !== 'undefined' && __firebase_config) {
-                activeFirebaseConfig = JSON.parse(__firebase_config);
-            }
-
             try {
-                if (activeFirebaseConfig && activeFirebaseConfig.projectId) {
-                    const app = initializeApp(activeFirebaseConfig);
+                if (CUSTOM_FIREBASE_CONFIG && CUSTOM_FIREBASE_CONFIG.projectId) {
+                    const app = initializeApp(CUSTOM_FIREBASE_CONFIG);
                     db = getFirestore(app);
-                    auth = getAuth(app);
+                    storage = getStorage(app);
 
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
-
-                    onAuthStateChanged(auth, (user) => {
-                        currentUser = user;
-                        if (user) {
-                            useCloudStorage = true;
-                            updateSyncBadge(true);
-                            subscribeToFirestoreFiles(savedLocalFiles);
-                        }
-                    });
+                    useCloudStorage = true;
+                    updateSyncBadge(true);
+                    subscribeToFirestoreFiles(savedLocalFiles);
                 } else {
                     useCloudStorage = false;
                     updateSyncBadge(false);
@@ -727,14 +666,15 @@
                 if (warning) warning.classList.add('hidden');
             } else {
                 badge.className = 'px-2.5 py-0.5 rounded-md bg-red-500/20 text-red-300 border border-red-500/30 text-xs font-semibold';
-                badge.textContent = 'Local Browser Only (Not Synced Across Devices)';
+                badge.textContent = 'Firestore Connection Error (Check Rules)';
                 if (warning) warning.classList.remove('hidden');
             }
         }
 
         function subscribeToFirestoreFiles(savedLocalFiles = []) {
-            if (!db || !currentUser) return;
-            const filesCol = collection(db, 'artifacts', appId, 'public', 'data', 'posx_files');
+            if (!db) return;
+            // Clean root collection 'posx_files' in Firestore
+            const filesCol = collection(db, 'posx_files');
             
             onSnapshot(filesCol, async (snapshot) => {
                 const cloudLoaded = [];
@@ -756,9 +696,14 @@
                 loaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 
                 filesList = loaded;
+                useCloudStorage = true;
+                updateSyncBadge(true);
                 finishLoading();
             }, (error) => {
                 console.error("Firestore read error:", error);
+                useCloudStorage = false;
+                updateSyncBadge(false);
+                showToast('Firestore permission blocked. Set Firestore Rules to allow read/write.', 'error');
                 filesList = savedLocalFiles;
                 finishLoading();
             });
@@ -827,18 +772,6 @@
                 mobileLabel.textContent = 'Admin';
             }
         }
-
-        window.openCloudSetupModal = function() {
-            const modal = document.getElementById('cloud-setup-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        };
-
-        window.closeCloudSetupModal = function() {
-            const modal = document.getElementById('cloud-setup-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
 
         // ==================== UPLOAD & FILE MANAGEMENT (ADMIN ONLY) ====================
 
@@ -930,7 +863,8 @@
 
         function readSmallFileAsDataURL(file) {
             return new Promise((resolve) => {
-                if (file.size > 700 * 1024) return resolve('');
+                // Save files under 750 KB directly into Firestore so every device can download them even without Firebase Storage!
+                if (file.size > 750 * 1024) return resolve('');
                 const reader = new FileReader();
                 reader.onload = (evt) => resolve(evt.target.result || '');
                 reader.onerror = () => resolve('');
@@ -966,7 +900,24 @@
                     for (let i = 0; i < selectedFilesQueue.length; i++) {
                         const item = selectedFilesQueue[i];
                         const itemTitle = isSingle ? customTitle : item.cleanTitle;
-                        const smallBase64 = await readSmallFileAsDataURL(item.rawFile);
+                        let cloudFileUrl = '';
+                        let smallBase64 = '';
+
+                        // Try uploading to Firebase Storage first so any size (.apk / .exe / .pdf) works on all devices
+                        if (storage) {
+                            try {
+                                const storageRef = ref(storage, `posx_uploads/${Date.now()}_${item.fileName}`);
+                                const snap = await uploadBytes(storageRef, item.rawFile);
+                                cloudFileUrl = await getDownloadURL(snap.ref);
+                            } catch (storageErr) {
+                                console.warn("Firebase Storage not enabled yet, falling back to Firestore/Local:", storageErr);
+                            }
+                        }
+
+                        if (!cloudFileUrl) {
+                            smallBase64 = await readSmallFileAsDataURL(item.rawFile);
+                        }
+
                         const uniqueLocalId = 'file-' + Date.now() + '-' + i;
 
                         const newFileData = {
@@ -979,7 +930,7 @@
                             fileType: item.fileType,
                             fileSize: item.fileSize,
                             fileData: smallBase64,
-                            externalUrl: '',
+                            externalUrl: cloudFileUrl,
                             createdAt: Date.now() + i
                         };
 
@@ -988,8 +939,8 @@
                             fileBlob: item.rawFile
                         });
 
-                        if (useCloudStorage && db && currentUser) {
-                            const filesCol = collection(db, 'artifacts', appId, 'public', 'data', 'posx_files');
+                        if (useCloudStorage && db) {
+                            const filesCol = collection(db, 'posx_files');
                             const { id, ...cloudPayload } = newFileData;
                             const docRef = await addDoc(filesCol, cloudPayload);
                             await saveFileToIDB({
@@ -1034,8 +985,8 @@
                         createdAt: Date.now()
                     };
 
-                    if (useCloudStorage && db && currentUser) {
-                        const filesCol = collection(db, 'artifacts', appId, 'public', 'data', 'posx_files');
+                    if (useCloudStorage && db) {
+                        const filesCol = collection(db, 'posx_files');
                         await addDoc(filesCol, newFileData);
                     } else {
                         newFileData.id = 'local-' + Date.now();
@@ -1048,7 +999,7 @@
                 }
             } catch (err) {
                 console.error(err);
-                showToast('Error saving file(s). Please try again.', 'error');
+                showToast('Error saving to Firestore. Please verify your Firestore Rules allow writes.', 'error');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> Save & Publish';
@@ -1064,8 +1015,8 @@
             const newVisibility = fileObj.visibility === 'public' ? 'hidden' : 'public';
 
             try {
-                if (useCloudStorage && db && currentUser) {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'posx_files', fileId);
+                if (useCloudStorage && db) {
+                    const docRef = doc(db, 'posx_files', fileId);
                     await updateDoc(docRef, { visibility: newVisibility });
                 } else {
                     fileObj.visibility = newVisibility;
@@ -1129,8 +1080,8 @@
             submitBtn.textContent = 'Saving...';
 
             try {
-                if (useCloudStorage && db && currentUser) {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'posx_files', fileIdToEdit);
+                if (useCloudStorage && db) {
+                    const docRef = doc(db, 'posx_files', fileIdToEdit);
                     await updateDoc(docRef, {
                         title: updatedTitle,
                         description: updatedDesc
@@ -1167,8 +1118,8 @@
 
             try {
                 await deleteFileFromIDB(targetId);
-                if (useCloudStorage && db && currentUser) {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'posx_files', targetId);
+                if (useCloudStorage && db) {
+                    const docRef = doc(db, 'posx_files', targetId);
                     await deleteDoc(docRef);
                 } else {
                     filesList = filesList.filter(f => f.id !== targetId);
@@ -1221,7 +1172,7 @@
                 return;
             }
 
-            showToast('This file was uploaded locally on another device. Please attach a Direct URL in Admin mode.', 'error');
+            showToast('For large APK/EXE files across devices, please paste a Google Drive or Firebase Storage URL.', 'error');
         };
 
         // ==================== RENDERING & FILTERING ====================
