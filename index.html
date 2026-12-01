@@ -903,19 +903,22 @@
                         let cloudFileUrl = '';
                         let smallBase64 = '';
 
-                        // Try uploading to Firebase Storage first so any size (.apk / .exe / .pdf) works on all devices
-                        if (storage) {
+                        submitBtn.textContent = `Processing (${i + 1}/${selectedFilesQueue.length})...`;
+
+                        // For small files (<= 750 KB), embed directly so upload is instant (< 0.5s) and works across all devices!
+                        if (item.rawFile.size <= 750 * 1024) {
+                            smallBase64 = await readSmallFileAsDataURL(item.rawFile);
+                        } else if (storage) {
+                            // For larger files (> 750 KB), try Firebase Storage with a strict 4-second timeout so it never hangs
+                            submitBtn.textContent = `Uploading (${i + 1}/${selectedFilesQueue.length})...`;
                             try {
                                 const storageRef = ref(storage, `posx_uploads/${Date.now()}_${item.fileName}`);
-                                const snap = await uploadBytes(storageRef, item.rawFile);
-                                cloudFileUrl = await getDownloadURL(snap.ref);
+                                const uploadPromise = uploadBytes(storageRef, item.rawFile).then(snap => getDownloadURL(snap.ref));
+                                const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Storage timeout')), 4000));
+                                cloudFileUrl = await Promise.race([uploadPromise, timeoutPromise]);
                             } catch (storageErr) {
-                                console.warn("Firebase Storage not enabled yet, falling back to Firestore/Local:", storageErr);
+                                console.warn("Skipping Firebase Storage (not enabled or slow):", storageErr);
                             }
-                        }
-
-                        if (!cloudFileUrl) {
-                            smallBase64 = await readSmallFileAsDataURL(item.rawFile);
                         }
 
                         const uniqueLocalId = 'file-' + Date.now() + '-' + i;
@@ -942,7 +945,11 @@
                         if (useCloudStorage && db) {
                             const filesCol = collection(db, 'posx_files');
                             const { id, ...cloudPayload } = newFileData;
-                            const docRef = await addDoc(filesCol, cloudPayload);
+                            // Race Firestore write against a 5-second timeout so UI never freezes if Firestore Rules block writes
+                            const addPromise = addDoc(filesCol, cloudPayload);
+                            const dbTimeout = new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore write timeout - check Firestore Rules')), 5000));
+                            const docRef = await Promise.race([addPromise, dbTimeout]);
+
                             await saveFileToIDB({
                                 ...newFileData,
                                 id: docRef.id,
@@ -987,7 +994,9 @@
 
                     if (useCloudStorage && db) {
                         const filesCol = collection(db, 'posx_files');
-                        await addDoc(filesCol, newFileData);
+                        const addPromise = addDoc(filesCol, newFileData);
+                        const dbTimeout = new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore write timeout')), 5000));
+                        await Promise.race([addPromise, dbTimeout]);
                     } else {
                         newFileData.id = 'local-' + Date.now();
                         await saveFileToIDB(newFileData);
@@ -999,7 +1008,7 @@
                 }
             } catch (err) {
                 console.error(err);
-                showToast('Error saving to Firestore. Please verify your Firestore Rules allow writes.', 'error');
+                showToast('Upload timed out or blocked. Check Firebase Console -> Firestore Rules (allow read, write: if true;).', 'error');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> Save & Publish';
